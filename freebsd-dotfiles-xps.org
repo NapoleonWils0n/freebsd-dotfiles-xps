@@ -2412,6 +2412,9 @@ Supports docker containers, images, volumes, networks, contexts and docker-compo
   ;; set the recording directory
   (defvar my-whisper-dir (expand-file-name "/tmp/whisper/"))
 
+  ;; whisper url format
+  (defvar my-whisper-url-format "http://127.0.0.1:8642/inference")
+
   (defun my-whisper-set-temp-filename ()
     "Generate a unique timestamped filename inside the custom archive folder."
     ;; Create the directory dynamically if it doesn't exist yet (nil parents=t)
