@@ -1814,6 +1814,40 @@ After reading, if the user requested a specific section or steps, output that se
 ;; whisper phony commands and dictation
 ;; ----------------------------------------------------------------------------------
 
+
+(with-eval-after-load 'whisper
+
+  (defvar sacha-whisper-current-mode 'command
+    "Active whisper mode: either 'command or 'dictation.")
+
+  (defun sacha-whisper-dictation-processor (text)
+    "Trim leading/trailing whitespace and explicitly insert the text."
+    (let ((clean-text (string-trim text "[ \t\n\r]+" nil)))
+      (when (> (length clean-text) 0)
+        (insert clean-text))))
+
+  (defun sacha-whisper-dispatcher (text)
+    "Route TEXT based on `sacha-whisper-current-mode'."
+    (if (eq sacha-whisper-current-mode 'dictation)
+        (sacha-whisper-dictation-processor text)
+      (speech-input-phony-process text)))
+
+  ;; Set the global handler
+  (setq whisper-insert-text-at-point #'sacha-whisper-dispatcher)
+
+  (defun sacha-whisper-command-mode (arg)
+    "Run Whisper in command mode."
+    (interactive "P")
+    (setq sacha-whisper-current-mode 'command)
+    (whisper-run arg))
+
+  (defun sacha-whisper-dictation-mode (arg)
+    "Run Whisper in pure dictation mode."
+    (interactive "P")
+    (setq sacha-whisper-current-mode 'dictation)
+    (whisper-run arg)))
+
+
 ;; override evil control z to use for whisper-run
 (with-eval-after-load 'evil
   (define-key evil-normal-state-map (kbd "C-z") 'whisper-run)
