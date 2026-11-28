@@ -1856,18 +1856,17 @@ After reading, if the user requested a specific section or steps, output that se
     (setq sacha-whisper-current-mode 'dictation)
     (whisper-run arg)))
 
-;; override evil control z to use for whisper-run
-(with-eval-after-load 'evil
-  (define-key evil-normal-state-map (kbd "C-z") 'whisper-run)
-  (define-key evil-insert-state-map (kbd "C-z") 'whisper-run)
-  (define-key evil-visual-state-map (kbd "C-z") 'whisper-run)
-  (define-key evil-motion-state-map (kbd "C-z") 'whisper-run))
+  ;; override evil control z to use for whisper-run
+  (with-eval-after-load 'evil
+    (dolist (map (list evil-normal-state-map evil-insert-state-map
+                       evil-visual-state-map evil-motion-state-map))
+      (define-key map (kbd "C-z") #'whisper-run)))
 
-;; whisper-run run phony commands or insert text
-(with-eval-after-load 'whisper
-  (setq whisper-insert-text-at-point
-        '(speech-input-phony-process
-          insert)))
+  ;; whisper-run run phony commands or insert text
+  (with-eval-after-load 'whisper
+    (setq whisper-insert-text-at-point
+          '(speech-input-phony-process
+            insert)))
 
 
 ;; ----------------------------------------------------------------------------------
