@@ -158,13 +158,13 @@ unless the buffer is read-only."
 ;; ----------------------------------------------------------------------------------
 
 ;; save buffer
-(phony-defun sacha-phony-save-buffer ("save")
+(phony-defun sacha-phony-save-buffer ("save buffer")
   "Save current buffer"
   (save-buffer))
 
 ;; kill buffer
-(phony-defun sacha-phony-kill-buffer ("close")
-  "Close current buffer"
+(phony-defun sacha-phony-kill-buffer ("kill buffer")
+  "Kill current buffer"
   (kill-current-buffer))
 
 ;; mark buffer

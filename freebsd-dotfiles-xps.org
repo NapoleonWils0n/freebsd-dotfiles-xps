@@ -2523,33 +2523,6 @@ Supports docker containers, images, volumes, networks, contexts and docker-compo
     (setq whisper-insert-text-at-point
           '(speech-input-phony-process
             insert)))
-
-
-;; ----------------------------------------------------------------------------------
-;; speech detection - vad
-;; ----------------------------------------------------------------------------------
-
-;; speech-input-vad
-(require 'speech-input-vad)
-
-;; silero-vad
-(require 'silero-vad)
-
-;; whisper and vad start
-(defun my-start-voice-control ()
-  "Explicitly start the Whisper server and Silero VAD on demand."
-  (interactive)
-  (require 'whisper)
-  ;; 1. Ensure the whisper server process is running
-  (unless (process-live-p (get-process "whisper-server"))
-    (whisper--ensure-server))
-  ;; 2. Set default mode and temp filename
-;;  (setq sacha-whisper-current-mode 'command)
-  (when (fboundp 'my-whisper-set-temp-filename)
-    (my-whisper-set-temp-filename))
-  ;; 3. Start Silero VAD
-  (speech-input-vad-start)
-  (message "Whisper server and VAD started! Ready for voice commands."))
 #+end_src
 
 ***** emamux
@@ -2864,13 +2837,13 @@ unless the buffer is read-only."
 ;; ----------------------------------------------------------------------------------
 
 ;; save buffer
-(phony-defun sacha-phony-save-buffer ("save")
+(phony-defun sacha-phony-save-buffer ("save buffer")
   "Save current buffer"
   (save-buffer))
 
 ;; kill buffer
-(phony-defun sacha-phony-kill-buffer ("close")
-  "Close current buffer"
+(phony-defun sacha-phony-kill-buffer ("kill buffer")
+  "Kill current buffer"
   (kill-current-buffer))
 
 ;; mark buffer
