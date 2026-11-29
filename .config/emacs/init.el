@@ -1829,15 +1829,12 @@ After reading, if the user requested a specific section or steps, output that se
       (when (> (length clean-text) 0)
         (insert clean-text))))
 
-  ;; in phony command mode dont output text if command not matched
-   (defun sacha-whisper-dispatcher (text)
-       "Route TEXT based on `sacha-whisper-current-mode'."
-       (if (eq sacha-whisper-current-mode 'dictation)
-           (sacha-whisper-dictation-processor text)
-         (condition-case nil
-             (sacha-whisper-phony text)
-           (sacha-phony-not-parsed ""))
-         ""))
+  ;; sacha-whisper-dispatcher
+  (defun sacha-whisper-dispatcher (text)
+    "Route TEXT based on `sacha-whisper-current-mode'."
+    (if (eq sacha-whisper-current-mode 'dictation)
+        (sacha-whisper-dictation-processor text)
+      (speech-input-phony-process text)))
 
   ;; Set the global handler
   (setq whisper-insert-text-at-point #'sacha-whisper-dispatcher)
@@ -1860,13 +1857,10 @@ After reading, if the user requested a specific section or steps, output that se
   (with-eval-after-load 'evil
     (dolist (map (list evil-normal-state-map evil-insert-state-map
                        evil-visual-state-map evil-motion-state-map))
-      (define-key map (kbd "C-z") #'whisper-run)))
+      (define-key map (kbd "C-z") #'sacha-whisper-command-mode)))
 
-  ;; whisper-run run phony commands or insert text
-  (with-eval-after-load 'whisper
-    (setq whisper-insert-text-at-point
-          '(speech-input-phony-process
-            insert)))
+  ;; dictation mode
+  (global-set-key (kbd "C-`") 'sacha-whisper-dictation-mode)
 
 ;; ----------------------------------------------------------------------------------
 ;; emamux
