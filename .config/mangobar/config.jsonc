@@ -10,11 +10,17 @@
     ],
     "modules-center": [],
     "modules-right": [
+        "custom/whisper",
         "hideclients",
         "tray",
         "clock#time",
     ],
-
+    "custom/whisper": {
+        "exec": "cat /tmp/whisper-status",
+        "interval": 0,
+        "signal": 10,
+        "format": "{}"
+    },
     "workspaces": {
         "hide-empty": true,
         "overview-label": "OVERVIEW",
