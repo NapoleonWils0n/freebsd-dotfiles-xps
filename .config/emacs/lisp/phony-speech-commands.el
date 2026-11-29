@@ -187,6 +187,11 @@ unless the buffer is read-only."
   "Message buffer."
   (switch-to-buffer "*Messages*"))
 
+;; scratch buffer
+(phony-defun sacha-phony-scratch-buffer ("scratch buffer")
+  "Scratch buffer."
+  (scratch-buffer))
+
 ;; ----------------------------------------------------------------------------------
 ;; window commands
 ;; ----------------------------------------------------------------------------------
