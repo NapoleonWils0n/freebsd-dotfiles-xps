@@ -1711,13 +1711,8 @@ After reading, if the user requested a specific section or steps, output that se
 ;; phony
 ;; ----------------------------------------------------------------------------------
 
-;; clone the phony repository
-;; mkdir -p ~/git/emacs
-;; cd ~/git/emacs
-;; git clone https://github.com/sachac/phony.el.git
-
+;; phony with sacha's changes
 (use-package phony
-  :load-path "~/git/emacs/phony.el"
   :init
   (server-mode 1)
 	(setq phony-export-function #'ignore)  ; don't actually use Talon for the recognition
