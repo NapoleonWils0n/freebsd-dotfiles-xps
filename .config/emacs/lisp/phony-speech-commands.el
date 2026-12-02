@@ -1086,6 +1086,7 @@ unless the buffer is read-only."
     ("git commit" "get commit")
     ("dotfiles" "dot files")
     ("changelog" "change log")
+    ("workspace three" "workspace free")
     )
   "Commonly-misrecognized words or words that need special capitalization.")
 
