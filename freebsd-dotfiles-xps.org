@@ -2393,7 +2393,6 @@ Supports docker containers, images, volumes, networks, contexts and docker-compo
 (use-package whisper
   ;; Leverage the built-in package-vc features to clone the exact fork branch
   :load-path "~/git/emacs/whisper.el"
-  :ensure t
   :config
   (setq whisper-install-whispercpp nil)
   (setq whisper-model "small")

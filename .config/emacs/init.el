@@ -1737,7 +1737,6 @@ After reading, if the user requested a specific section or steps, output that se
 (use-package whisper
   ;; Leverage the built-in package-vc features to clone the exact fork branch
   :load-path "~/git/emacs/whisper.el"
-  :ensure t
   :config
   (setq whisper-install-whispercpp nil)
   (setq whisper-model "small")
