@@ -298,8 +298,7 @@ overlay_color = 0x14a57cff
 # Custom tools and media keys - new code
 #===============================================================================
 
-"super+grave" = "spawn,wlr-which-key"
-"super+z" = "spawn,emacsclient -e \"(sacha-whisper-command-mode nil)\""
+"super+z" = "spawn,wlr-which-key"
 "super+alt+space" = "spawn,playerctl play-pause"
 
 
