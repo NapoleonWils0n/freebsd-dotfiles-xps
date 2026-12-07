@@ -1765,7 +1765,7 @@ After reading, if the user requested a specific section or steps, output that se
   ;; execute whisper-before-transcription-hook with with-eval-after-load
   (setq whisper-before-transcription-hook nil)
 
-  ;; ffmpeg wth rnnoise, noise gate, compressor and limiter
+  ;; ffmpeg command
   (defun whisper--record-command (output-file)
       "Produces FFmpeg command to run with RNNoise and audio enhancement filters."
       (unless (executable-find "ffmpeg")
@@ -1782,13 +1782,9 @@ After reading, if the user requested a specific section or steps, output that se
         "-i" ,(or whisper--ffmpeg-input-file whisper--ffmpeg-input-device)
         ,@(when (and (not whisper--ffmpeg-input-file) whisper-recording-timeout)
             (list "-t" (number-to-string whisper-recording-timeout)))
-        "-af" ,(concat "arnndn=m=" (expand-file-name "~/.local/share/rnnoise/sh.rnnn") 
-                       ",agate=threshold=0.05:range=0.03:attack=25:release=150"
-                       ",acompressor=threshold=0.125:ratio=10:attack=6:release=60"
-                       ",volume=7.5dB"
-                       ",alimiter=level_out=0.79:release=60")
         "-ar" "16000"
         "-y" ,output-file))
+
 
 (defun whisper--find-whispercpp-server ()
     (expand-file-name "~/bin/whisper-server"))
@@ -1828,7 +1824,10 @@ After reading, if the user requested a specific section or steps, output that se
     "Route TEXT based on `sacha-whisper-current-mode'."
     (if (eq sacha-whisper-current-mode 'dictation)
         (sacha-whisper-dictation-processor text)
-      (speech-input-phony-process text)))
+      (condition-case nil
+          (speech-input-phony-process text)
+        (sacha-phony-not-parsed ""))
+      ""))
 
   ;; Set the global handler
   (setq whisper-insert-text-at-point #'sacha-whisper-dispatcher)
@@ -1847,14 +1846,48 @@ After reading, if the user requested a specific section or steps, output that se
     (setq sacha-whisper-current-mode 'dictation)
     (whisper-run arg)))
 
-  ;; override evil control z to use for whisper-run
-  (with-eval-after-load 'evil
-    (dolist (map (list evil-normal-state-map evil-insert-state-map
-                       evil-visual-state-map evil-motion-state-map))
-      (define-key map (kbd "C-z") #'sacha-whisper-command-mode)))
+  ;; toggle between command and dictation mode
+  (defun my/whisper-toggle-mode ()
+    "Toggle `sacha-whisper-current-mode' between 'command and 'dictation."
+    (interactive)
+    (setq sacha-whisper-current-mode
+          (if (eq sacha-whisper-current-mode 'dictation)
+              'command
+            'dictation))
+    (message "Whisper mode: %s" sacha-whisper-current-mode))
 
-  ;; dictation mode
-  (global-set-key (kbd "C-`") 'sacha-whisper-dictation-mode)
+ ;; override evil control z to use toggling command and dictation modes
+ (with-eval-after-load 'evil
+   (dolist (map (list evil-normal-state-map evil-insert-state-map
+                      evil-visual-state-map evil-motion-state-map))
+     (define-key map (kbd "C-z") #'my/whisper-toggle-mode)))
+
+
+;; ----------------------------------------------------------------------------------
+;; speech detection - vad
+;; ----------------------------------------------------------------------------------
+
+;; speech-input-vad
+(require 'speech-input-vad)
+
+;; silero-vad
+(require 'silero-vad)
+
+;; whisper and vad start
+(defun my-start-voice-control ()
+  "Explicitly start the Whisper server and Silero VAD on demand."
+  (interactive)
+  (require 'whisper)
+  ;; 1. Ensure the whisper server process is running
+  (unless (process-live-p (get-process "whisper-server"))
+    (whisper--ensure-server))
+  ;; 2. Set default mode and temp filename
+;;  (setq sacha-whisper-current-mode 'command)
+  (when (fboundp 'my-whisper-set-temp-filename)
+    (my-whisper-set-temp-filename))
+  ;; 3. Start Silero VAD
+  (speech-input-vad-start)
+  (message "Whisper server and VAD started! Ready for voice commands."))
 
 
 ;; ----------------------------------------------------------------------------------
