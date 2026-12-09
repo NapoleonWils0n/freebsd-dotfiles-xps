@@ -787,6 +787,26 @@ unless the buffer is read-only."
              (bookmark-jump ,bm-name)))))
 
 ;; ----------------------------------------------------------------------------------
+;; command and dictation modes
+;; ----------------------------------------------------------------------------------
+
+;; Set the active Whisper mode ('command or 'dictation) 
+(defun my/whisper-set-mode (mode)
+  "Switch Whisper between 'command and 'dictation MODE."
+  (setq sacha-whisper-current-mode mode)
+  (message "Whisper mode: %s" mode))
+
+;; Voice command to enter dictation mode
+(phony-defun sacha-phony-dictation-mode ("dictation mode")
+  "Switch Whisper to dictation mode."
+  (my/whisper-set-mode 'dictation))
+
+;; Voice command to enter command mode
+(phony-defun sacha-phony-command-mode ("command mode")
+  "Switch Whisper to command mode."
+  (my/whisper-set-mode 'command))
+
+;; ----------------------------------------------------------------------------------
 ;; MangoWM window manager - layouts
 ;; ----------------------------------------------------------------------------------
 
