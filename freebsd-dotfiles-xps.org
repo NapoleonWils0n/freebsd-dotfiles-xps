@@ -4117,6 +4117,42 @@ unless the buffer is read-only."
   (call-process "grim" nil 0 nil "-o" "DP-3"))
 #+end_src
 
+******* volume up
+
+#+begin_src emacs-lisp
+;; volume up
+(phony-defun sacha-phony-shell-volume-up ("volume up")
+  "Volume up"
+  (call-process "/usr/sbin/mixer" nil 0 nil "vol=+5%:+5%"))
+#+end_src
+
+******* volume down
+
+#+begin_src emacs-lisp
+;; volume up
+(phony-defun sacha-phony-shell-volume-down ("volume down")
+  "Volume down"
+  (call-process "/usr/sbin/mixer" nil 0 nil "vol=-5%:-5%"))
+#+end_src
+
+******* volume mute
+
+#+begin_src emacs-lisp
+;; toggle volume mute
+(phony-defun sacha-phony-shell-volume-mute ("volume mute")
+  "Volume mute"
+  (call-process "/usr/sbin/mixer" nil 0 nil "vol.mute=^"))
+#+end_src
+
+******* toggle play
+
+#+begin_src emacs-lisp
+;; playerctl - toggle play-pause
+(phony-defun sacha-phony-shell-playerctl-play-pause ("toggle play")
+  "Toggle play pause"
+  (call-process "playerctl" nil 0 nil "play-pause"))
+#+end_src
+
 ****** emacs fix voice errors
 ******* fix common voice errors
 
