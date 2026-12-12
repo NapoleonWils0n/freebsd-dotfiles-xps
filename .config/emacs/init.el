@@ -1859,12 +1859,6 @@ After reading, if the user requested a specific section or steps, output that se
             'dictation))
     (message "Whisper mode: %s" sacha-whisper-current-mode))
 
- ;; override evil control z to use toggling command and dictation modes
- (with-eval-after-load 'evil
-   (dolist (map (list evil-normal-state-map evil-insert-state-map
-                      evil-visual-state-map evil-motion-state-map))
-     (define-key map (kbd "C-z") #'my/whisper-toggle-mode)))
-
 
 ;; ----------------------------------------------------------------------------------
 ;; command mode and dictation mode speech commands
@@ -2043,6 +2037,12 @@ After reading, if the user requested a specific section or steps, output that se
     (emamux:send-region (line-beginning-position) (line-end-position))))
 
 (use-package emamux)
+
+;; override evil control z to use my/emamux-smart-send
+(with-eval-after-load 'evil
+  (dolist (map (list evil-normal-state-map evil-insert-state-map
+                     evil-visual-state-map evil-motion-state-map))
+    (define-key map (kbd "C-z") #'my/emamux-smart-send)))
 
 ;; ----------------------------------------------------------------------------------
 ;; garbage collection
