@@ -666,7 +666,6 @@
   ;; media-thumbnail-dired-mode
   (define-key dired-mode-map (kbd "C-x m") 'media-thumbnail-dired-mode))
 
-
 ;; Mark all files with the same extension as the file at point without prompting.
 (defun my/dired-mark-same-extension ()
   "Mark all files with the same extension as the file at point without prompting."
