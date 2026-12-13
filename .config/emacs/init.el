@@ -642,7 +642,7 @@
 (setq dired-kill-when-opening-new-dired-buffer t
       dired-use-ls-dired t
       insert-directory-program "/usr/local/bin/gls"
-      dired-listing-switches "-ahlv"
+      dired-listing-switches "-ahlvog"
       dired-omit-mode t
       dired-recursive-copies 'always
       dired-recursive-deletes 'always
@@ -681,12 +681,12 @@
 (defun dired-sort-by-size ()
   "Toggle sorting current Dired buffer by file size."
   (interactive)
-  (if (string-suffix-p "ogS" dired-actual-switches)
+  (if (string-suffix-p "S" dired-actual-switches)
       (progn
         (dired-sort-other dired-listing-switches)
         (dired-hide-details-mode 1))
     (dired-hide-details-mode -1)
-    (dired-sort-other (concat dired-listing-switches "ogS"))))
+    (dired-sort-other (concat dired-listing-switches "S"))))
 
 
 ;; ------------------------------------------------------------------------------------------------
