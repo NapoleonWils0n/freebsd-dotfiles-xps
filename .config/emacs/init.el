@@ -678,6 +678,17 @@
         (message "Marked files with extension .%s" ext))
     (user-error "No file with an extension under cursor")))
 
+;; dired sort by size
+(defun dired-sort-by-size ()
+  "Toggle sorting current Dired buffer by file size."
+  (interactive)
+  (if (string-suffix-p "ogS" dired-actual-switches)
+      (progn
+        (dired-sort-other dired-listing-switches)
+        (dired-hide-details-mode 1))
+    (dired-hide-details-mode -1)
+    (dired-sort-other (concat dired-listing-switches "ogS"))))
+
 
 ;; ------------------------------------------------------------------------------------------------
 ;; side-windows
