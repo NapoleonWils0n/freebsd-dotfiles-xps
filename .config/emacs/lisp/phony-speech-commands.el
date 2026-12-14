@@ -773,6 +773,88 @@ unless the buffer is read-only."
   (help-for-help))
 
 ;; ----------------------------------------------------------------------------------
+;; dired sort files by size
+;; ----------------------------------------------------------------------------------
+
+;; dired-sort-by-size
+(phony-defun sacha-phony-dired-sort-by-size ("sort by size")
+  "Dired sort by size"
+  (dired-sort-by-size))
+
+;; ----------------------------------------------------------------------------------
+;; dired hide details
+;; ----------------------------------------------------------------------------------
+
+;; dired-hide-details-mode
+(phony-defun sacha-phony-dired-hide-details-mode ("details mode")
+  "Dired details mode"
+  (when (derived-mode-p 'dired-mode)
+    (dired-hide-details-mode 'toggle)))
+
+;; ----------------------------------------------------------------------------------
+;; dired mark all files by extension
+;; ----------------------------------------------------------------------------------
+
+;; my/dired-mark-same-extension
+(phony-defun sacha-phony-dired-mark-same-extension ("mark files")
+  "Dired mark files"
+  (when (derived-mode-p 'dired-mode)
+    (my/dired-mark-same-extension)))
+
+;; ----------------------------------------------------------------------------------
+;; mpv toggle play/pause
+;; ----------------------------------------------------------------------------------
+
+;; mpv toggle play/pause
+(phony-defun sacha-phony-mpv-pause ("mpv toggle play")
+  "mpv toggle play/pause"
+  (when (fboundp 'mpv-pause)
+      (mpv-pause)))
+
+;; ----------------------------------------------------------------------------------
+;; mpv quit
+;; ----------------------------------------------------------------------------------
+
+;; mpv-kill
+(phony-defun sacha-phony-mpv-kill ("mpv quit")
+  "mpv quit"
+  (when (fboundp 'mpv-kill)
+      (mpv-kill)))
+
+;; ----------------------------------------------------------------------------------
+;; mpv play file
+;; ----------------------------------------------------------------------------------
+
+;; dired-find-file-mpv
+(phony-defun sacha-phony-dired-find-file-mpv ("mpv play file")
+  "mpv play file."
+  (when (and (derived-mode-p 'dired-mode)
+             (fboundp 'dired-find-file-mpv))
+    (dired-find-file-mpv)))
+
+;; ----------------------------------------------------------------------------------
+;; mpv play marked files
+;; ----------------------------------------------------------------------------------
+
+;; mpv-play-marked-files
+(phony-defun sacha-phony-mpv-play-marked-files ("mpv play marked files")
+  "mpv play marked files."
+  (when (and (derived-mode-p 'dired-mode)
+             (fboundp 'mpv-play-marked-files))
+    (mpv-play-marked-files)))
+
+;; ----------------------------------------------------------------------------------
+;; ffmpeg thumbnailer
+;; ----------------------------------------------------------------------------------
+
+;; media-thumbnail-dired-mode
+(phony-defun sacha-phony-media-thumbnail-dired-mode ("thumbnails")
+  "ffmpeg thumbnailer."
+  (when (and (derived-mode-p 'dired-mode)
+             (fboundp 'media-thumbnail-dired-mode))
+    (media-thumbnail-dired-mode 'toggle)))
+
+;; ----------------------------------------------------------------------------------
 ;; bookmarks voice commands
 ;; ----------------------------------------------------------------------------------
 

@@ -3723,6 +3723,120 @@ unless the buffer is read-only."
   (help-for-help))
 #+end_src
 
+******* sort by size
+
+#+begin_src emacs-lisp
+;; ----------------------------------------------------------------------------------
+;; dired sort files by size
+;; ----------------------------------------------------------------------------------
+
+;; dired-sort-by-size
+(phony-defun sacha-phony-dired-sort-by-size ("sort by size")
+  "Dired sort by size"
+  (dired-sort-by-size))
+#+end_src
+
+******* details mode
+
+#+begin_src emacs-lisp
+;; ----------------------------------------------------------------------------------
+;; dired hide details
+;; ----------------------------------------------------------------------------------
+
+;; dired-hide-details-mode
+(phony-defun sacha-phony-dired-hide-details-mode ("details mode")
+  "Dired details mode"
+  (when (derived-mode-p 'dired-mode)
+    (dired-hide-details-mode 'toggle)))
+#+end_src
+
+******* mark files
+
+#+begin_src emacs-lisp
+;; ----------------------------------------------------------------------------------
+;; dired mark all files by extension
+;; ----------------------------------------------------------------------------------
+
+;; my/dired-mark-same-extension
+(phony-defun sacha-phony-dired-mark-same-extension ("mark files")
+  "Dired mark files"
+  (when (derived-mode-p 'dired-mode)
+    (my/dired-mark-same-extension)))
+#+end_src
+
+******* mpv toggle play
+
+#+begin_src emacs-lisp
+;; ----------------------------------------------------------------------------------
+;; mpv toggle play/pause
+;; ----------------------------------------------------------------------------------
+
+;; mpv toggle play/pause
+(phony-defun sacha-phony-mpv-pause ("mpv toggle play")
+  "mpv toggle play/pause"
+  (when (fboundp 'mpv-pause)
+      (mpv-pause)))
+#+end_src
+
+******* mpv quit
+
+#+begin_src emacs-lisp
+;; ----------------------------------------------------------------------------------
+;; mpv quit
+;; ----------------------------------------------------------------------------------
+
+;; mpv-kill
+(phony-defun sacha-phony-mpv-kill ("mpv quit")
+  "mpv quit"
+  (when (fboundp 'mpv-kill)
+      (mpv-kill)))
+#+end_src
+
+******* mpv play file
+
+#+begin_src emacs-lisp
+;; ----------------------------------------------------------------------------------
+;; mpv play file
+;; ----------------------------------------------------------------------------------
+
+;; dired-find-file-mpv
+(phony-defun sacha-phony-dired-find-file-mpv ("mpv play file")
+  "mpv play file."
+  (when (and (derived-mode-p 'dired-mode)
+             (fboundp 'dired-find-file-mpv))
+    (dired-find-file-mpv)))
+#+end_src
+
+******* mpv play marked files
+
+#+begin_src emacs-lisp
+;; ----------------------------------------------------------------------------------
+;; mpv play marked files
+;; ----------------------------------------------------------------------------------
+
+;; mpv-play-marked-files
+(phony-defun sacha-phony-mpv-play-marked-files ("mpv play marked files")
+  "mpv play marked files."
+  (when (and (derived-mode-p 'dired-mode)
+             (fboundp 'mpv-play-marked-files))
+    (mpv-play-marked-files)))
+#+end_src
+
+******* thumbnails
+
+#+begin_src emacs-lisp
+;; ----------------------------------------------------------------------------------
+;; ffmpeg thumbnailer
+;; ----------------------------------------------------------------------------------
+
+;; media-thumbnail-dired-mode
+(phony-defun sacha-phony-media-thumbnail-dired-mode ("thumbnails")
+  "ffmpeg thumbnailer."
+  (when (and (derived-mode-p 'dired-mode)
+             (fboundp 'media-thumbnail-dired-mode))
+    (media-thumbnail-dired-mode 'toggle)))
+#+end_src
+
 ******* bookmarks voice commands
 
 #+begin_src emacs-lisp
