@@ -290,7 +290,7 @@ overlay_color = 0x14a57cff
 
 "XF86AudioRaiseVolume" = "spawn,/usr/sbin/mixer vol=+5%:+5%"
 "XF86AudioLowerVolume" = "spawn,/usr/sbin/mixer vol=-5%:-5%"
-"XF86AudioMute" = "spawn,/usr/sbin/mixer vol.mute=^"
+"XF86AudioMute" = "spawn,/usr/sbin/mixer vol.mute=toggle"
 
 
 #===============================================================================
