@@ -8164,7 +8164,7 @@ pid_file		"/home/djwilcox/.config/mpd/mpd.pid"
 state_file		"/home/djwilcox/.config/mpd/mpdstate"
 sticker_file		"/home/djwilcox/.config/mpd/sticker.sql"
 user			"djwilcox"
-group			"djwilcox"
+group			"audio"
 bind_to_address		"/home/djwilcox/.config/mpd/socket"
 
 input {
