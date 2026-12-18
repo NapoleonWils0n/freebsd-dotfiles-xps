@@ -3909,7 +3909,7 @@ unless the buffer is read-only."
 #+end_src
 
 ****** wtype
-******* control  l
+******* control l
 
 #+begin_src emacs-lisp
 ;; ----------------------------------------------------------------------------------
