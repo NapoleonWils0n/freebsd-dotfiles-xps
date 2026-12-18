@@ -889,6 +889,50 @@ unless the buffer is read-only."
   (my/whisper-set-mode 'command))
 
 ;; ----------------------------------------------------------------------------------
+;; wtype commands - doas pkg install wtype
+;; ----------------------------------------------------------------------------------
+
+;; control l
+(phony-defun sacha-phony-wtype-ctrl-l ("control l")
+  "Send Ctrl+l via wtype."
+  (call-process "wtype" nil nil nil "-M" "ctrl" "l" "-m" "ctrl"))
+
+;; control k
+(phony-defun sacha-phony-wtype-ctrl-k ("control k")
+  "Send Ctrl+k via wtype."
+  (call-process "wtype" nil nil nil "-M" "ctrl" "k" "-m" "ctrl"))
+
+;; control a
+(phony-defun sacha-phony-wtype-ctrl-a ("control a")
+  "Send Ctrl+a via wtype."
+  (call-process "wtype" nil nil nil "-M" "ctrl" "a" "-m" "ctrl"))
+
+;; control t
+(phony-defun sacha-phony-wtype-ctrl-t ("control t")
+  "Send Ctrl+t via wtype."
+  (call-process "wtype" nil nil nil "-M" "ctrl" "t" "-m" "ctrl"))
+
+;; control w
+(phony-defun sacha-phony-wtype-ctrl-w ("control w")
+  "Send Ctrl+w via wtype."
+  (call-process "wtype" nil nil nil "-M" "ctrl" "w" "-m" "ctrl"))
+
+;; Escape (native Escape key via libxkbcommon)
+(phony-defun sacha-phony-type-escape ("escape")
+  "Send Escape via wtype."
+  (call-process "wtype" nil nil nil "-k" "Escape"))
+
+;; enter
+(phony-defun sacha-phony-wtype-enter ("enter")
+  "Send Return via wtype."
+  (call-process "wtype" nil nil nil "-k" "Return"))
+
+;; delete
+(phony-defun sacha-phony-wtype-delete ("delete")
+  "Send BackSpace via wtype."
+  (call-process "wtype" nil nil nil "-k" "BackSpace"))
+
+;; ----------------------------------------------------------------------------------
 ;; MangoWM window manager - layouts
 ;; ----------------------------------------------------------------------------------
 

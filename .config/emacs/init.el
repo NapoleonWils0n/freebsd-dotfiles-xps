@@ -1871,6 +1871,35 @@ After reading, if the user requested a specific section or steps, output that se
 
 
 ;; ----------------------------------------------------------------------------------
+;; wtype type text
+;; ----------------------------------------------------------------------------------
+
+(defun my/wtype-format-typed-text (str)
+  "Format STR for typing via wlrctl, turning spoken 'dot'/'period' into '.'."
+  (let* ((s (downcase (string-trim (or str ""))))
+         ;; Remove leading/trailing quotes or commas/question/exclamation marks, keep dots
+         (s (replace-regexp-in-string "^[[:space:]\"',!?]+\\|[[:space:]\"',!?]+$" "" s))
+         ;; Replace " dot " or " period " (and trailing/leading " dot"/" period") with "."
+         (s (replace-regexp-in-string "[[:space:]]+\\(dot\\|period\\)[[:space:]]+" "." s))
+         (s (replace-regexp-in-string "[[:space:]]+\\(dot\\|period\\)\\'" "." s))
+         ;; Remove spaces immediately around dots for URLs/domains like "reddit.com"
+         (s (replace-regexp-in-string "[[:space:]]*\\.[[:space:]]*" "." s)))
+    (string-trim s)))
+
+(defun my/wtype-intercept-type (orig-fun text)
+  "Type TEXT after \"type \" via `wtype'."
+  (let ((trimmed (string-trim (or text ""))))
+    (if (string-match "\\`[Tt]ype[[:space:]]+\\(.+\\)\\'" trimmed)
+        (let ((formatted (my/wtype-format-typed-text (match-string 1 trimmed))))
+          (when (> (length formatted) 0)
+            (call-process "wtype" nil nil nil "--" formatted))
+          "")
+      (funcall orig-fun text))))
+
+(advice-add 'speech-input-phony-process :around #'my/wtype-intercept-type)
+
+
+;; ----------------------------------------------------------------------------------
 ;; command mode and dictation mode speech commands
 ;; ----------------------------------------------------------------------------------
 
