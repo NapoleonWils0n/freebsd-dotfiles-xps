@@ -889,6 +889,23 @@ unless the buffer is read-only."
   (my/whisper-set-mode 'command))
 
 ;; ----------------------------------------------------------------------------------
+;; voice detection on or off
+;; ----------------------------------------------------------------------------------
+
+;; vad dictionary
+(phony-define-dictionary vad-on-or-off
+  "t or nil."
+  `(("on" . t)
+    ("off" . nil)))
+
+;; detect voice on or off function
+(phony-defun sacha-phony-detect-voice-on ("voice detect" (state vad-on-or-off))
+  (if state
+      (my-start-voice-control)
+    (my-stop-voice-control)))
+
+
+;; ----------------------------------------------------------------------------------
 ;; wtype commands - doas pkg install wtype
 ;; ----------------------------------------------------------------------------------
 
@@ -1173,7 +1190,7 @@ unless the buffer is read-only."
 ;; ----------------------------------------------------------------------------------
 
 ;; invidious play url from clipboard
-(phony-defun sacha-phony-shell-invidious-clipboard ("invidious clipboard")
+(phony-defun sacha-phony-shell-invidious-clipboard ("play clipboard")
   "invidious play url from clipboard"
   (my-mpv-play-invidious-clipboard))
 

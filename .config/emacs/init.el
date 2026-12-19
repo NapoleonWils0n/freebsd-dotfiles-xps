@@ -1976,12 +1976,27 @@ After reading, if the user requested a specific section or steps, output that se
   (unless (process-live-p (get-process "whisper-server"))
     (whisper--ensure-server))
   ;; 2. Set default mode and temp filename
-;;  (setq sacha-whisper-current-mode 'command)
   (when (fboundp 'my-whisper-set-temp-filename)
     (my-whisper-set-temp-filename))
   ;; 3. Start Silero VAD
   (speech-input-vad-start)
   (message "Whisper server and VAD started! Ready for voice commands."))
+
+;; stop the local whisper server and remove the mic icon
+(defun my-stop-voice-control ()
+  "Stop Silero VAD, the local Whisper server, and clear the record icon."
+  (interactive)
+  (speech-input-vad-stop)
+  (when (and (boundp 'whisper--server-process)
+             (process-live-p whisper--server-process))
+    (delete-process whisper--server-process)
+    (setq whisper--server-process nil))
+  (when (fboundp 'whisper--setup-mode-line)
+    (whisper--setup-mode-line :hide 'recording)
+    (whisper--setup-mode-line :hide 'transcribing))
+  (when (fboundp 'my/mangobar-whisper-clear)
+    (my/mangobar-whisper-clear))
+  (message "VAD and Whisper server stopped."))
 
 
 ;; ----------------------------------------------------------------------------------

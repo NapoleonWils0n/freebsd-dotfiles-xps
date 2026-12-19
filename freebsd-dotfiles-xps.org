@@ -2632,12 +2632,27 @@ Supports docker containers, images, volumes, networks, contexts and docker-compo
   (unless (process-live-p (get-process "whisper-server"))
     (whisper--ensure-server))
   ;; 2. Set default mode and temp filename
-;;  (setq sacha-whisper-current-mode 'command)
   (when (fboundp 'my-whisper-set-temp-filename)
     (my-whisper-set-temp-filename))
   ;; 3. Start Silero VAD
   (speech-input-vad-start)
   (message "Whisper server and VAD started! Ready for voice commands."))
+
+;; stop the local whisper server and remove the mic icon
+(defun my-stop-voice-control ()
+  "Stop Silero VAD, the local Whisper server, and clear the record icon."
+  (interactive)
+  (speech-input-vad-stop)
+  (when (and (boundp 'whisper--server-process)
+             (process-live-p whisper--server-process))
+    (delete-process whisper--server-process)
+    (setq whisper--server-process nil))
+  (when (fboundp 'whisper--setup-mode-line)
+    (whisper--setup-mode-line :hide 'recording)
+    (whisper--setup-mode-line :hide 'transcribing))
+  (when (fboundp 'my/mangobar-whisper-clear)
+    (my/mangobar-whisper-clear))
+  (message "VAD and Whisper server stopped."))
 
 
 ;; ----------------------------------------------------------------------------------
@@ -3908,6 +3923,27 @@ unless the buffer is read-only."
   (my/whisper-set-mode 'command))
 #+end_src
 
+******* voice detect on or off
+
+#+begin_src emacs-lisp
+;; ----------------------------------------------------------------------------------
+;; voice detection on or off
+;; ----------------------------------------------------------------------------------
+
+;; vad dictionary
+(phony-define-dictionary vad-on-or-off
+  "t or nil."
+  `(("on" . t)
+    ("off" . nil)))
+
+;; detect voice on or off function
+(phony-defun sacha-phony-detect-voice-on ("voice detect" (state vad-on-or-off))
+  (if state
+      (my-start-voice-control)
+    (my-stop-voice-control)))
+
+#+end_src
+
 ****** wtype
 ******* control commands
 
@@ -4279,7 +4315,7 @@ unless the buffer is read-only."
 
 #+begin_src emacs-lisp
 ;; invidious play url from clipboard
-(phony-defun sacha-phony-shell-invidious-clipboard ("invidious clipboard")
+(phony-defun sacha-phony-shell-invidious-clipboard ("play clipboard")
   "invidious play url from clipboard"
   (my-mpv-play-invidious-clipboard))
 #+end_src
