@@ -1168,144 +1168,208 @@ TRAMP stands for “Transparent Remote (file) Access, Multiple Protocol”. This
 
 #+NAME: emacs-org-mode
 #+begin_src emacs-lisp
-;; ----------------------------------------------------------------------------------
-;; org mode
-;; ----------------------------------------------------------------------------------
+  ;; ----------------------------------------------------------------------------------
+  ;; org mode
+  ;; ----------------------------------------------------------------------------------
 
-(use-package org
-  :defer t
-  :init
-  (setq org-agenda-files '("~/git/personal/org/"
-                           "~/git/changelog/README.org")
-        org-confirm-babel-evaluate nil
-        org-src-fontify-natively t
-        org-src-tab-acts-natively t
-        org-hide-emphasis-markers t
-        org-tags-column 0
-        org-src-preserve-indentation t
-        org-src-window-setup 'current-window
-        org-image-actual-width nil
-        org-adapt-indentation nil
-        org-export-async-debug t
-        org-outline-path-complete-in-steps nil
-        org-refile-use-outline-path t
-        org-pandoc-options-for-latex-pdf '((latex-engine . "xelatex"))
-        org-export-backends '(org md html latex icalendar odt ascii)
-        org-todo-keywords
-        '((sequence "TODO(t@/!)" "IN-PROGRESS(p/!)" "WAITING(w@/!)" "|" "DONE(d@)"))
-        org-log-done t
-        org-use-fast-todo-selection t
-        org-log-into-drawer t
-        org-file-apps
-        (quote
-         ((auto-mode . emacs)
-          ("\\.mm\\'" . default)
-          ("\\.x?html?\\'" . default)
-          ("\\.mkv\\'" . "mpv %s")
-          ("\\.mp4\\'" . "mpv %s")
-          ("\\.mov\\'" . "mpv %s")
-          ("\\.pdf\\'" . default)))
-        browse-url-browser-function 'browse-url-generic
-        browse-url-generic-program "xdg-open")
-  :config
-  (require 'org-tempo)
-  (require 'org-protocol)
-  (require 'org-capture)
-  (require 'org-faces)
+  (use-package org
+    :defer t
+    :init
+    (setq org-agenda-files '("~/git/personal/org/"
+                             "~/git/changelog/README.org")
+          org-confirm-babel-evaluate nil
+          org-src-fontify-natively t
+          org-src-tab-acts-natively t
+          org-hide-emphasis-markers t
+          org-tags-column 0
+          org-src-preserve-indentation t
+          org-src-window-setup 'current-window
+          org-image-actual-width nil
+          org-adapt-indentation nil
+          org-export-async-debug t
+          org-outline-path-complete-in-steps nil
+          org-refile-use-outline-path t
+          org-pandoc-options-for-latex-pdf '((latex-engine . "xelatex"))
+          org-export-backends '(org md html latex icalendar odt ascii)
+          org-todo-keywords
+          '((sequence "TODO(t@/!)"
+                            "IN-PROGRESS(p/!)"
+                            "RUNNING(r/!)"
+                            "READY(R/!)"
+                            "WAITING(w@/!)"
+                            "|"
+                            "DONE(d@)"))
+          org-log-done t
+          org-use-fast-todo-selection t
+          org-log-into-drawer t
+          org-file-apps
+          (quote
+           ((auto-mode . emacs)
+            ("\\.mm\\'" . default)
+            ("\\.x?html?\\'" . default)
+            ("\\.mkv\\'" . "mpv %s")
+            ("\\.mp4\\'" . "mpv %s")
+            ("\\.mov\\'" . "mpv %s")
+            ("\\.pdf\\'" . default)))
+          browse-url-browser-function 'browse-url-generic
+          browse-url-generic-program "xdg-open")
+    :config
+    (require 'org-tempo)
+    (require 'org-protocol)
+    (require 'org-capture)
+    (require 'org-faces)
+    (require 'org-id)
 
-  ;; org-timer covert seconds and milliseconds to hours, minutes, seconds, milliseconds
-  (defun my/org-timer-secs-to-hms (s)
-    "Convert integer S into hh:mm:ss.m
-  If the integer is negative, the string will start with \"-\"."
-    (let (sign m h)
-      (setq x (number-to-string s)
-            seconds (car (split-string x "[.]"))
-            milliseconds (cadr (split-string x "[.]"))
-            sec (string-to-number seconds)
-            ms (string-to-number milliseconds))
-      (setq sign (if (< sec 0) "-" "")
-            sec (abs sec)
-            m (/ sec 60) sec (- sec (* 60 m))
-            h (/ m 60) m (- m (* 60 h)))
-      (format "%s%02d:%02d:%02d.%02d" sign h m sec ms)))
+    ;; process id
+    (defun sacha-consult-process-id (&optional prompt)
+        "Return a process ID."
+        (require 'consult)
+        (consult--read
+         (mapcar (lambda (pid)
+                   (let-alist (process-attributes pid)
+                     (cons (format "%s %s" pid .args) pid)))
+                 (list-system-processes))
+         :prompt (or prompt "Process: ")
+         :lookup #'consult--lookup-cdr))
+    
+    ;; Helper to get a readable label (args or comm) for PID
+    (defun my/org-process-label (pid)
+      "Return command string for PID from `process-attributes'."
+      (let* ((attrs (process-attributes pid))
+             (args (alist-get 'args attrs))
+             (comm (alist-get 'comm attrs)))
+        (string-trim (or args comm (format "pid %d" pid)))))
 
-  ;; org-timer covert hours, minutes, seconds, milliseconds to seconds, milliseconds
-  (defun my/org-timer-hms-to-secs (hms)
-    "Convert h:mm:ss string to an integer time.
-  If the string starts with a minus sign, the integer will be negative."
-    (if (not (string-match
-              "\\([-+]?[0-9]+\\):\\([0-9]\\{2\\}\\):\\([0-9]\\{2\\}\\)\\([.]?[0-9]\\{0,3\\}\\)"
-              hms))
-        0
-      (let* ((h (string-to-number (match-string 1 hms)))
-             (m (string-to-number (match-string 2 hms)))
-             (s (string-to-number (match-string 3 hms)))
-             (ms (string-to-number (match-string 4 hms)))
-             (sign (equal (substring (match-string 1 hms) 0 1) "-")))
-        (setq h (abs h))
-        (* (if sign -1 1) (+ s (+ ms (* 60 (+ m (* 60 h)))))))))
+    ;; org agenda wait for pid
+    (defun my/org-wait-for-pid (pid)
+      "Set the current task to RUNNING, record PID and process info, and set READY when PID exits."
+      (interactive (list (sacha-consult-process-id)))
+      (save-window-excursion
+        (when (derived-mode-p 'org-agenda-mode)
+          (org-agenda-switch-to))
+        (let* ((id (concat "id:" (org-id-get (point) t)))
+               (title (org-entry-get (point) "ITEM"))
+               (proc-label (my/org-process-label pid)))
+          (org-set-property "PID" (format "%d" pid))
+          (org-set-property "PROCESS" proc-label)
+          (org-todo "RUNNING")
+          (make-process
+           :name (format "pwait-%d" pid)
+           :command (list "pwait" (format "%d" pid))
+           :sentinel (lambda (_process _event)
+                       (save-window-excursion
+                         (org-open-link-from-string id)
+                         (let ((org-inhibit-logging t))
+                           (org-todo "READY"))
+                         (save-excursion
+                           (org-back-to-heading t)
+                           (let ((log-line (format "- State \"READY\"      from \"RUNNING\"    [%s]\n"
+                                                   (format-time-string "%Y-%m-%d %a %H:%M"))))
+                             (if (re-search-forward "^:LOGBOOK:[ \t]*$" (save-excursion (outline-next-heading) (point)) t)
+                                 (progn
+                                   (forward-line 1)
+                                   (insert log-line))
+                               (org-end-of-meta-data t)
+                               (insert ":LOGBOOK:\n" log-line ":END:\n")))))
+                       (when (fboundp 'notifications-notify)
+                         (ignore-errors
+                           (notifications-notify
+                            :title (format "Ready: %s" title)
+                            :body (format "Process finished: %s (%d)" proc-label pid)))))))))
 
-  ;; resize org headings
-  (dolist (face '((org-level-1 . 1.2)
-                  (org-level-2 . 1.1)
-                  (org-level-3 . 1.05)
-                  (org-level-4 . 1.0)
-                  (org-level-5 . 1.1)
-                  (org-level-6 . 1.1)
-                  (org-level-7 . 1.1)
-                  (org-level-8 . 1.1)))
-    (set-face-attribute (car face) nil :font "Iosevka" :weight 'medium :height (cdr face)))
+    ;; org-timer covert seconds and milliseconds to hours, minutes, seconds, milliseconds
+    (defun my/org-timer-secs-to-hms (s)
+      "Convert integer S into hh:mm:ss.m
+    If the integer is negative, the string will start with \"-\"."
+      (let (sign m h)
+        (setq x (number-to-string s)
+              seconds (car (split-string x "[.]"))
+              milliseconds (cadr (split-string x "[.]"))
+              sec (string-to-number seconds)
+              ms (string-to-number milliseconds))
+        (setq sign (if (< sec 0) "-" "")
+              sec (abs sec)
+              m (/ sec 60) sec (- sec (* 60 m))
+              h (/ m 60) m (- m (* 60 h)))
+        (format "%s%02d:%02d:%02d.%02d" sign h m sec ms)))
 
-  (setq org-capture-templates
-        '(("w" "web site" entry
-           (file+olp "~/git/personal/bookmarks/bookmarks.org" "sites")
-           "** [[%c][%^{link-description}]]"
-           :empty-lines-after 1)
-          ("v" "video url" entry
-           (file+olp "~/git/personal/bookmarks/video.org" "links")
-           "** [[video:%c][%^{link-description}]]"
-           :empty-lines-after 1)))
+    ;; org-timer covert hours, minutes, seconds, milliseconds to seconds, milliseconds
+    (defun my/org-timer-hms-to-secs (hms)
+      "Convert h:mm:ss string to an integer time.
+    If the string starts with a minus sign, the integer will be negative."
+      (if (not (string-match
+                "\\([-+]?[0-9]+\\):\\([0-9]\\{2\\}\\):\\([0-9]\\{2\\}\\)\\([.]?[0-9]\\{0,3\\}\\)"
+                hms))
+          0
+        (let* ((h (string-to-number (match-string 1 hms)))
+               (m (string-to-number (match-string 2 hms)))
+               (s (string-to-number (match-string 3 hms)))
+               (ms (string-to-number (match-string 4 hms)))
+               (sign (equal (substring (match-string 1 hms) 0 1) "-")))
+          (setq h (abs h))
+          (* (if sign -1 1) (+ s (+ ms (* 60 (+ m (* 60 h)))))))))
 
-  ;; refile
-  (setq org-refile-targets '((nil :maxlevel . 2)
-                             (org-agenda-files :maxlevel . 2)))
+    ;; resize org headings
+    (dolist (face '((org-level-1 . 1.2)
+                    (org-level-2 . 1.1)
+                    (org-level-3 . 1.05)
+                    (org-level-4 . 1.0)
+                    (org-level-5 . 1.1)
+                    (org-level-6 . 1.1)
+                    (org-level-7 . 1.1)
+                    (org-level-8 . 1.1)))
+      (set-face-attribute (car face) nil :font "Iosevka" :weight 'medium :height (cdr face)))
 
-  (custom-set-faces
-   '(org-link ((t (:inherit link :underline nil)))))
+    (setq org-capture-templates
+          '(("w" "web site" entry
+             (file+olp "~/git/personal/bookmarks/bookmarks.org" "sites")
+             "** [[%c][%^{link-description}]]"
+             :empty-lines-after 1)
+            ("v" "video url" entry
+             (file+olp "~/git/personal/bookmarks/video.org" "links")
+             "** [[video:%c][%^{link-description}]]"
+             :empty-lines-after 1)))
 
-  (defadvice org-capture
-      (after make-full-window-frame activate)
-    "Advise capture to be the only window when used as a popup"
-    (if (equal "emacs-capture" (frame-parameter nil 'name))
-        (delete-other-windows)))
+    ;; refile
+    (setq org-refile-targets '((nil :maxlevel . 2)
+                               (org-agenda-files :maxlevel . 2)))
 
-  (defadvice org-capture-finalize
-      (after delete-capture-frame activate)
-    "Advise capture-finalize to close the frame"
-    (if (equal "emacs-capture" (frame-parameter nil 'name))
-        (delete-frame)))
+    (custom-set-faces
+     '(org-link ((t (:inherit link :underline nil)))))
 
-  ;; org-babel shell script
-  (org-babel-do-load-languages
-   'org-babel-load-languages
-   '((shell . t)
-     (emacs-lisp . t)
-     (python . t)
-     (dot . t)))
+    (defadvice org-capture
+        (after make-full-window-frame activate)
+      "Advise capture to be the only window when used as a popup"
+      (if (equal "emacs-capture" (frame-parameter nil 'name))
+          (delete-other-windows)))
 
-  ;; yank-media--registered-handlers org mode
-  (setq yank-media--registered-handlers '(("image/.*" . #'org-mode--image-yank-handler)))
+    (defadvice org-capture-finalize
+        (after delete-capture-frame activate)
+      "Advise capture-finalize to close the frame"
+      (if (equal "emacs-capture" (frame-parameter nil 'name))
+          (delete-frame)))
 
-  ;; org mode image yank handler
-  (yank-media-handler "image/.*" #'org-mode--image-yank-handler)
+    ;; org-babel shell script
+    (org-babel-do-load-languages
+     'org-babel-load-languages
+     '((shell . t)
+       (emacs-lisp . t)
+       (python . t)
+       (dot . t)))
 
-  ;; org-mode insert image as file link from the clipboard
-  (defun org-mode--image-yank-handler (type image)
-    (let ((file (read-file-name (format "Save %s image to: " type))))
-      (when (file-directory-p file) (user-error "%s is a directory"))
-      (when (and (file-exists-p file) (not (yes-or-no-p (format "%s exists; overwrite?" file)))) (user-error "%s exists"))
-      (with-temp-buffer (set-buffer-multibyte nil) (insert image) (write-region (point-min) (point-max) file))
-      (insert (format "[[file:%s]]\n" (file-relative-name file))))))
+    ;; yank-media--registered-handlers org mode
+    (setq yank-media--registered-handlers '(("image/.*" . #'org-mode--image-yank-handler)))
+
+    ;; org mode image yank handler
+    (yank-media-handler "image/.*" #'org-mode--image-yank-handler)
+
+    ;; org-mode insert image as file link from the clipboard
+    (defun org-mode--image-yank-handler (type image)
+      (let ((file (read-file-name (format "Save %s image to: " type))))
+        (when (file-directory-p file) (user-error "%s is a directory"))
+        (when (and (file-exists-p file) (not (yes-or-no-p (format "%s exists; overwrite?" file)))) (user-error "%s exists"))
+        (with-temp-buffer (set-buffer-multibyte nil) (insert image) (write-region (point-min) (point-max) file))
+        (insert (format "[[file:%s]]\n" (file-relative-name file))))))
 #+end_src
 
 ****** info
@@ -5935,12 +5999,18 @@ a old-string and a new-string, new-string will replace the old-string at the spe
 ;;; This format is meant to be slightly human-readable;
 ;;; nevertheless, you probably don't want to edit it.
 ;;; -*- End Of Bookmark File Format Version Stamp -*-
-(("voice commands"
-  (filename . "~/git/cerberus/emacs/voice-commands-phony.org")
-  (front-context-string . "#+STARTUP: show2")
+(("tasks"
+  (filename . "~/git/personal/org/tasks.org")
+  (front-context-string . "#+STARTUP: conte")
   (rear-context-string)
   (position . 1)
-  (last-modified 1795648013528751171 . 1000000000))
+  (last-modified 1797713435742944695 . 1000000000))
+("voice commands"
+ (filename . "~/git/cerberus/emacs/voice-commands-phony.org")
+ (front-context-string . "#+STARTUP: show2")
+ (rear-context-string)
+ (position . 1)
+ (last-modified 1795648013528751171 . 1000000000))
 ("changelog"
  (filename . "~/git/changelog/README.org")
  (front-context-string . "#+STARTUP: show2")

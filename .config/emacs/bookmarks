@@ -2,12 +2,18 @@
 ;;; This format is meant to be slightly human-readable;
 ;;; nevertheless, you probably don't want to edit it.
 ;;; -*- End Of Bookmark File Format Version Stamp -*-
-(("voice commands"
-  (filename . "~/git/cerberus/emacs/voice-commands-phony.org")
-  (front-context-string . "#+STARTUP: show2")
+(("tasks"
+  (filename . "~/git/personal/org/tasks.org")
+  (front-context-string . "#+STARTUP: conte")
   (rear-context-string)
   (position . 1)
-  (last-modified 1795648013528751171 . 1000000000))
+  (last-modified 1797713435742944695 . 1000000000))
+("voice commands"
+ (filename . "~/git/cerberus/emacs/voice-commands-phony.org")
+ (front-context-string . "#+STARTUP: show2")
+ (rear-context-string)
+ (position . 1)
+ (last-modified 1795648013528751171 . 1000000000))
 ("changelog"
  (filename . "~/git/changelog/README.org")
  (front-context-string . "#+STARTUP: show2")
