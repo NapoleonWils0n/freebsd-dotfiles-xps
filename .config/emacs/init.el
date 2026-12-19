@@ -797,7 +797,8 @@
 (use-package org
   :defer t
   :init
-  (setq org-agenda-files '("~/git/personal/org/")
+  (setq org-agenda-files '("~/git/personal/org/"
+                           "~/git/changelog/README.org")
         org-confirm-babel-evaluate nil
         org-src-fontify-natively t
         org-src-tab-acts-natively t
