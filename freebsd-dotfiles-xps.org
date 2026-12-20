@@ -4032,6 +4032,18 @@ unless the buffer is read-only."
 (phony-defun my-phony-wtype-ctrl ("control" my-wtype-ctrl-keys)
   "Send Ctrl+KEY via wtype."
   (call-process "wtype" nil nil nil "-M" "ctrl" my-wtype-ctrl-keys "-m" "ctrl"))
+
+;; turn "ctrl+k" / "CTRL+T" / "ctrl+l" into "control k" / "control t" / "control l"
+(defun my/phony-normalize-ctrl-plus (orig-fun sentence)
+  "Normalize `ctrl+<key>' tokens to `control <key>' before evaluating SENTENCE."
+  (funcall orig-fun
+           (replace-regexp-in-string
+            "\\bctrl\\+\\([[:alnum:]]+\\)"
+            "control \\1"
+            sentence t)))
+
+(advice-add 'sacha-phony-evaluate :around #'my/phony-normalize-ctrl-plus)
+
 #+end_src
 
 ******* escape
