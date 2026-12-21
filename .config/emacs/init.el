@@ -841,63 +841,65 @@
     (require 'org-capture)
     (require 'org-faces)
     (require 'org-id)
-
-    ;; process id
-    (defun sacha-consult-process-id (&optional prompt)
-        "Return a process ID."
-        (require 'consult)
-        (consult--read
-         (mapcar (lambda (pid)
-                   (let-alist (process-attributes pid)
-                     (cons (format "%s %s" pid .args) pid)))
-                 (list-system-processes))
-         :prompt (or prompt "Process: ")
-         :lookup #'consult--lookup-cdr))
     
-    ;; Helper to get a readable label (args or comm) for PID
-    (defun my/org-process-label (pid)
-      "Return command string for PID from `process-attributes'."
-      (let* ((attrs (process-attributes pid))
-             (args (alist-get 'args attrs))
-             (comm (alist-get 'comm attrs)))
-        (string-trim (or args comm (format "pid %d" pid)))))
-
-    ;; org agenda wait for pid
-    (defun my/org-wait-for-pid (pid)
-      "Set the current task to RUNNING, record PID and process info, and set READY when PID exits."
-      (interactive (list (sacha-consult-process-id)))
-      (save-window-excursion
-        (when (derived-mode-p 'org-agenda-mode)
-          (org-agenda-switch-to))
-        (let* ((id (concat "id:" (org-id-get (point) t)))
-               (title (org-entry-get (point) "ITEM"))
-               (proc-label (my/org-process-label pid)))
-          (org-set-property "PID" (format "%d" pid))
-          (org-set-property "PROCESS" proc-label)
-          (org-todo "RUNNING")
-          (make-process
-           :name (format "pwait-%d" pid)
-           :command (list "pwait" (format "%d" pid))
-           :sentinel (lambda (_process _event)
-                       (save-window-excursion
-                         (org-open-link-from-string id)
-                         (let ((org-inhibit-logging t))
-                           (org-todo "READY"))
-                         (save-excursion
-                           (org-back-to-heading t)
-                           (let ((log-line (format "- State \"READY\"      from \"RUNNING\"    [%s]\n"
-                                                   (format-time-string "%Y-%m-%d %a %H:%M"))))
-                             (if (re-search-forward "^:LOGBOOK:[ \t]*$" (save-excursion (outline-next-heading) (point)) t)
-                                 (progn
-                                   (forward-line 1)
-                                   (insert log-line))
-                               (org-end-of-meta-data t)
-                               (insert ":LOGBOOK:\n" log-line ":END:\n")))))
-                       (when (fboundp 'notifications-notify)
-                         (ignore-errors
-                           (notifications-notify
-                            :title (format "Ready: %s" title)
-                            :body (format "Process finished: %s (%d)" proc-label pid)))))))))
+        ;; process id (using built-in completing-read instead of consult)
+        (defun sacha-complete-process-id (&optional prompt)
+          "Return a process ID."
+          (let ((candidates
+                 (mapcar (lambda (pid)
+                           (let-alist (process-attributes pid)
+                             (cons (format "%s %s" pid .args) pid)))
+                         (list-system-processes))))
+            (alist-get
+             (completing-read
+              (or prompt "Process: ")
+              candidates)
+             candidates nil nil #'string=)))
+    
+        ;; Helper to get a readable label (args or comm) for PID
+        (defun my/org-process-label (pid)
+          "Return command string for PID from `process-attributes'."
+          (let* ((attrs (process-attributes pid))
+                 (args (alist-get 'args attrs))
+                 (comm (alist-get 'comm attrs)))
+            (string-trim (or args comm (format "pid %d" pid)))))
+    
+        ;; org agenda wait for pid
+        (defun my/org-wait-for-pid (pid)
+          "Set the current task to RUNNING, record PID and process info, and set READY when PID exits."
+          (interactive (list (sacha-complete-process-id)))
+          (save-window-excursion
+            (when (derived-mode-p 'org-agenda-mode)
+              (org-agenda-switch-to))
+            (let* ((id (concat "id:" (org-id-get (point) t)))
+                   (title (org-entry-get (point) "ITEM"))
+                   (proc-label (my/org-process-label pid)))
+              (org-set-property "PID" (format "%d" pid))
+              (org-set-property "PROCESS" proc-label)
+              (org-todo "RUNNING")
+              (make-process
+               :name (format "pwait-%d" pid)
+               :command (list "pwait" (format "%d" pid))
+               :sentinel (lambda (_process _event)
+                           (save-window-excursion
+                             (org-open-link-from-string id)
+                             (let ((org-inhibit-logging t))
+                               (org-todo "READY"))
+                             (save-excursion
+                               (org-back-to-heading t)
+                               (let ((log-line (format "- State \"READY\"      from \"RUNNING\"    [%s]\n"
+                                                       (format-time-string "%Y-%m-%d %a %H:%M"))))
+                                 (if (re-search-forward "^:LOGBOOK:[ \t]*$" (save-excursion (outline-next-heading) (point)) t)
+                                     (progn
+                                       (forward-line 1)
+                                       (insert log-line))
+                                   (org-end-of-meta-data t)
+                                   (insert ":LOGBOOK:\n" log-line ":END:\n")))))
+                           (when (fboundp 'notifications-notify)
+                             (ignore-errors
+                               (notifications-notify
+                                :title (format "Ready: %s" title)
+                                :body (format "Process finished: %s (%d)" proc-label pid)))))))))
 
     ;; org-timer covert seconds and milliseconds to hours, minutes, seconds, milliseconds
     (defun my/org-timer-secs-to-hms (s)
