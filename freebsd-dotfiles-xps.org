@@ -10181,9 +10181,9 @@ pkg prime-list
 - playerctl
 - podman-suite
 - poudriere
-- py311-podman-compose
 - py312-numpy
 - py312-onnxruntime
+- py312-podman-compose
 - py312-qt6-pyqt
 - py312-soundfile
 - python3
