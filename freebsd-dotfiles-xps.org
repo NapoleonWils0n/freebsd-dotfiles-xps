@@ -10175,6 +10175,7 @@ pkg prime-list
 - openvpn
 - p5-Graph-Easy
 - pavucontrol
+- pcmanfm-gtk3
 - pinentry-curses
 - pkg
 - pkgconf
